@@ -1,0 +1,2713 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b2537">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Kart Asistan v2.0</title>
+<style>
+  :root {
+    --bg: #f2f5f9;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --primary-soft: #ccfbf1;
+    --primary-tint: #f0fdfa;
+    --accent: #0284c7;
+    --accent-soft: #e0f2fe;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --warn-border: #fcd34d;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --danger-border: #fca5a5;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --radius: 16px;
+    --radius-sm: 11px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.16);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.42;
+    overflow-x: hidden;
+  }
+
+  body {
+    padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Sticky Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: linear-gradient(135deg, #0b2537 0%, #0f766e 100%);
+    color: #ffffff;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
+    box-shadow: 0 3px 14px rgba(11, 37, 55, 0.18);
+  }
+  .topbar-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .brand-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  .version-pill {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(204, 251, 241, 0.2);
+    color: #ccfbf1;
+    border: 1px solid rgba(204, 251, 241, 0.35);
+    letter-spacing: 0.02em;
+  }
+  .topbar-sub {
+    font-size: 11.5px;
+    opacity: 0.88;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .header-month-pill {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* Layout Container */
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 12px 24px;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+  .tab-panel.active {
+    display: block;
+    animation: fadeUp 0.18s ease-out;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0.45; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+  }
+  .card-title {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .muted {
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .row-wrap {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .between {
+    justify-content: space-between;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 380px) {
+    .grid-2.stack-xs { grid-template-columns: 1fr; }
+  }
+  .mt-6 { margin-top: 6px; }
+  .mt-8 { margin-top: 8px; }
+  .mt-10 { margin-top: 10px; }
+  .mt-12 { margin-top: 12px; }
+  .mb-8 { margin-bottom: 8px; }
+
+  /* Sector Grid */
+  .sector-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    gap: 7px;
+  }
+  .sector-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 9px 6px;
+    min-height: 60px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+  }
+  .sector-btn .ic {
+    font-size: 20px;
+    line-height: 1;
+  }
+  .sector-btn.active {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary-dark);
+    box-shadow: 0 0 0 2px rgba(15, 118, 110, 0.14);
+  }
+
+  /* Inputs */
+  label.fld {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: #334155;
+    margin-bottom: 4px;
+  }
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    min-height: 42px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    padding: 8px 11px;
+    font-size: 14px;
+    color: var(--ink);
+    background: #ffffff;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12);
+  }
+  textarea {
+    min-height: 78px;
+    resize: vertical;
+  }
+
+  .amount-wrap {
+    position: relative;
+  }
+  .amount-wrap input {
+    height: 52px;
+    font-size: 22px;
+    font-weight: 800;
+    padding: 8px 48px 8px 14px;
+    background: var(--surface-soft);
+  }
+  .amount-wrap input:focus {
+    background: #ffffff;
+  }
+  .amount-unit {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-weight: 800;
+    color: var(--muted);
+    font-size: 14px;
+    pointer-events: none;
+  }
+
+  /* Chips & Buttons */
+  .chip {
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    color: #334155;
+    padding: 6px 11px;
+    min-height: 34px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s ease;
+  }
+  .chip:active { transform: scale(0.97); }
+  .chip.active, .chip-brand {
+    background: var(--primary-soft);
+    border-color: #5eead4;
+    color: var(--primary-dark);
+  }
+
+  .btn {
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    min-height: 42px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.08s ease, opacity 0.14s ease, background 0.14s ease;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--primary); color: #ffffff; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-dark { background: #0f172a; color: #ffffff; }
+  .btn-soft { background: #e2e8f0; color: #0f172a; }
+  .btn-warn { background: #d97706; color: #ffffff; }
+  .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+  .btn-outline { background: #ffffff; color: var(--ink); border: 1.5px solid var(--border-strong); }
+  .btn-sm { min-height: 34px; padding: 6px 10px; font-size: 12px; border-radius: 9px; }
+  .btn-full { width: 100%; }
+
+  /* Recommendation Cards */
+  .rec-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 11px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+  }
+  .rec-card.best {
+    border: 2px solid var(--primary);
+    background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 55%);
+    box-shadow: 0 6px 20px rgba(15, 118, 110, 0.13);
+  }
+  .rec-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .rec-bank {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+  }
+  .rec-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .rec-gain {
+    text-align: right;
+    flex-shrink: 0;
+  }
+  .rec-gain-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--primary-dark);
+    line-height: 1.1;
+  }
+  .rec-gain-val.zero {
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .rec-gain-sub {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    margin-top: 2px;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 700;
+    background: #f1f5f9;
+    color: #334155;
+    line-height: 1.2;
+  }
+  .badge-best { background: var(--primary); color: #ffffff; }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+  .badge-info { background: var(--accent-soft); color: #0369a1; }
+
+  .stack-item {
+    border-top: 1px dashed var(--border-strong);
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+  .nudge-box {
+    background: var(--warn-bg);
+    border: 1.5px solid var(--warn-border);
+    color: #92400e;
+    border-radius: 11px;
+    padding: 9px 10px;
+    margin-top: 9px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .reminder-banner {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: #92400e;
+    border-radius: 12px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .progress-bar {
+    height: 7px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-top: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+  }
+
+  /* Summary Hero & Bars */
+  .stat-hero {
+    background: linear-gradient(135deg, #0b2537 0%, #0f766e 100%);
+    color: #ffffff;
+    border-radius: var(--radius);
+    padding: 18px 16px;
+    margin-bottom: 12px;
+    box-shadow: 0 6px 18px rgba(11, 37, 55, 0.16);
+  }
+  .stat-big {
+    font-size: 30px;
+    font-weight: 900;
+    margin: 4px 0;
+    letter-spacing: -0.02em;
+  }
+  .bar-row { margin-bottom: 10px; }
+  .bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12.5px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .bar-track {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    background: var(--primary);
+    border-radius: 999px;
+  }
+
+  /* Lists */
+  .list-item {
+    border-bottom: 1px solid var(--border);
+    padding: 11px 0;
+  }
+  .list-item:last-child {
+    border-bottom: none;
+    padding-bottom: 2px;
+  }
+  .color-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .nav-reminder-dot {
+    position: absolute;
+    top: 4px;
+    right: 22%;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #d97706;
+    border: 1.5px solid #ffffff;
+  }
+
+  /* Fixed Bottom 4-Tab Nav */
+  .bottom-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -2px 14px rgba(15, 23, 42, 0.06);
+  }
+  .bottom-nav-inner {
+    max-width: 680px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+  }
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 4px;
+    min-height: 52px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    position: relative;
+    transition: all 0.14s ease;
+  }
+  .nav-btn .ni {
+    font-size: 19px;
+    line-height: 1.1;
+  }
+  .nav-btn.active {
+    color: var(--primary-dark);
+    background: var(--primary-tint);
+  }
+
+  /* Modals */
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(15, 23, 42, 0.54);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    width: 100%;
+    max-width: 640px;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+    box-shadow: var(--shadow-lg);
+  }
+  @media (min-width: 660px) {
+    .modal-bg { align-items: center; padding: 16px; }
+    .modal { border-radius: 18px; max-height: 88vh; }
+  }
+  .modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .modal-head h2 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 800;
+  }
+  .icon-btn {
+    border: 1px solid var(--border-strong);
+    background: var(--surface-soft);
+    color: var(--ink);
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sms-box {
+    background: var(--primary-tint);
+    border: 1.5px dashed #5eead4;
+    border-radius: 12px;
+    padding: 10px;
+    margin-bottom: 12px;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    cursor: pointer;
+    min-height: 34px;
+  }
+  .check-row input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+  }
+  .emoji-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .emoji-opt {
+    border: 1.5px solid var(--border);
+    background: #ffffff;
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    font-size: 19px;
+    cursor: pointer;
+  }
+  .emoji-opt.active {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .bracket-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr auto;
+    gap: 6px;
+    margin-bottom: 6px;
+    align-items: center;
+  }
+  .helper-link {
+    color: var(--primary);
+    font-weight: 700;
+    text-decoration: none;
+    font-size: 11.5px;
+  }
+  .empty {
+    text-align: center;
+    padding: 22px 12px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    z-index: 120;
+    transform: translateX(-50%) translateY(18px);
+    opacity: 0;
+    pointer-events: none;
+    background: #0f172a;
+    color: #ffffff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+    transition: all 0.2s ease;
+    max-width: 92vw;
+    text-align: center;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">💳</div>
+      <div style="min-width:0;">
+        <div class="brand-title-row">
+          <h1>Kart Asistan</h1>
+          <span class="version-pill">v2.0</span>
+        </div>
+        <div class="topbar-sub" id="topbarSub">6 kart · 4 aktif kampanya</div>
+      </div>
+    </div>
+    <div class="header-month-pill" id="headerMonth">Aralık</div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- 1. ÖDEME SEKMESİ -->
+  <section class="tab-panel active" id="tab-pay">
+    <div class="card">
+      <div class="card-title">
+        <span>1. Sektör Seç</span>
+        <button type="button" class="chip" data-act="open-sector-modal">+ Sektör</button>
+      </div>
+      <div class="sector-grid" id="paySectorGrid"></div>
+
+      <div class="mt-12">
+        <label class="fld" for="payAmount">2. Harcama Tutarı (Opsiyonel)</label>
+        <div class="amount-wrap">
+          <input type="text" id="payAmount" inputmode="decimal" placeholder="Örn: 1.250,50" autocomplete="off">
+          <span class="amount-unit">TL</span>
+        </div>
+        <div class="row-wrap mt-6">
+          <button type="button" class="chip" data-act="set-amount" data-val="500">500 TL</button>
+          <button type="button" class="chip" data-act="set-amount" data-val="750">750 TL</button>
+          <button type="button" class="chip" data-act="set-amount" data-val="1000">1.000 TL</button>
+          <button type="button" class="chip" data-act="set-amount" data-val="2000">2.000 TL</button>
+          <button type="button" class="chip" data-act="set-amount" data-val="">Temizle</button>
+        </div>
+      </div>
+
+      <div class="grid-2 stack-xs mt-10">
+        <div>
+          <label class="fld" for="payMerchant">İşyeri / Marka</label>
+          <input type="text" id="payMerchant" placeholder="Örn: Opet, Migros">
+        </div>
+        <div>
+          <label class="fld" for="payChannel">Ödeme Kanalı</label>
+          <select id="payChannel">
+            <option value="hepsi">Fark Etmez</option>
+            <option value="fiziki">Fiziki POS</option>
+            <option value="online">Online / İnternet</option>
+            <option value="qr">QR / Mobil Temassız</option>
+          </select>
+        </div>
+      </div>
+      <div class="row-wrap mt-8" id="brandQuickChips"></div>
+    </div>
+
+    <div class="row between" style="padding:0 4px 8px;">
+      <strong style="font-size:13.5px;">Kart Önerileri</strong>
+      <span class="muted" id="recSubtitle">Sektör seçerek başla</span>
+    </div>
+    <div id="recList"></div>
+  </section>
+
+  <!-- 2. KAMPANYA SEKMESİ -->
+  <section class="tab-panel" id="tab-camps">
+    <div class="card">
+      <div class="row between">
+        <strong style="font-size:15px;">Kampanyalarım</strong>
+        <button type="button" class="btn btn-primary btn-sm" data-act="open-camp-modal">+ Yeni Kampanya</button>
+      </div>
+      <div class="grid-2 mt-10">
+        <select id="campFilterSector"></select>
+        <select id="campFilterStatus">
+          <option value="active">Aktif</option>
+          <option value="unjoined">Katılım Bekleyenler</option>
+          <option value="expiring">Son 3 Gün</option>
+          <option value="expired">Süresi Dolanlar</option>
+          <option value="all">Tümü</option>
+        </select>
+      </div>
+    </div>
+    <div id="campList"></div>
+  </section>
+
+  <!-- 3. ÖZET SEKMESİ -->
+  <section class="tab-panel" id="tab-stats">
+    <div class="card" style="padding:11px 14px;">
+      <div class="row between">
+        <label class="fld" for="statsMonth" style="margin:0;">Dönem Seçimi</label>
+        <select id="statsMonth" style="width:auto; min-width:140px; min-height:36px; padding:5px 10px;"></select>
+      </div>
+    </div>
+    <div class="stat-hero">
+      <div style="font-size:12px; opacity:0.86; font-weight:600;">Seçili Dönem Toplam Kazanç</div>
+      <div class="stat-big" id="statTotalGain">0 TL</div>
+      <div style="font-size:12px; opacity:0.88;" id="statMeta">0 işlem · 0 TL harcama</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Ödül Türüne Göre Dağılım</span></div>
+      <div id="statByType"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span>Kart Bazında Kazanç</span></div>
+      <div id="statByCard"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <span>İşlem Geçmişi</span>
+        <span class="muted">Geri alınca limit ve sayaçlar sıfırlanır</span>
+      </div>
+      <div id="txList"></div>
+    </div>
+  </section>
+
+  <!-- 4. KARTLAR SEKMESİ -->
+  <section class="tab-panel" id="tab-manage">
+    <div id="backupReminderWrap"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Kartlarım</span>
+        <button type="button" class="btn btn-primary btn-sm" data-act="open-card-modal">+ Kart Ekle</button>
+      </div>
+      <div id="cardList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Sektörler</span>
+        <button type="button" class="btn btn-primary btn-sm" data-act="open-sector-modal">+ Sektör Ekle</button>
+      </div>
+      <div id="sectorList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>Yedekleme ve Veri</span>
+        <span class="badge" id="backupStatusBadge">Yedek Yok</span>
+      </div>
+      <div class="muted" id="backupStatusText">Tüm verileriniz bu cihazda saklanır. Düzenli yedek almanız önerilir.</div>
+      <div class="grid-2 mt-10">
+        <button type="button" class="btn btn-primary btn-sm" data-act="download-backup">Yedek İndir (.json)</button>
+        <button type="button" class="btn btn-outline btn-sm" data-act="share-backup">Yedek Paylaş</button>
+      </div>
+      <div class="grid-2 mt-8">
+        <label class="btn btn-outline btn-sm" style="cursor:pointer; margin:0;">
+          Dosyadan Yükle
+          <input type="file" id="backupFileInput" accept=".json,application/json" style="display:none;">
+        </label>
+        <button type="button" class="btn btn-soft btn-sm" data-act="open-paste-backup">Metinden Yükle</button>
+      </div>
+      <div class="mt-8">
+        <button type="button" class="btn btn-danger btn-sm btn-full" data-act="reset-defaults">Varsayılanlara Dön</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Fixed 4-Tab Bottom Navigation -->
+<nav class="bottom-nav" aria-label="Ana menü">
+  <div class="bottom-nav-inner">
+    <button type="button" class="nav-btn active" data-act="switch-tab" data-tab="pay">
+      <span class="ni">⚡</span><span>Ödeme</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="switch-tab" data-tab="camps">
+      <span class="ni">🏷️</span><span>Kampanya</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="switch-tab" data-tab="stats">
+      <span class="ni">📊</span><span>Özet</span>
+    </button>
+    <button type="button" class="nav-btn" data-act="switch-tab" data-tab="manage">
+      <span class="ni">💳</span><span>Kartlar</span>
+      <span class="nav-reminder-dot" id="navBackupDot" style="display:none;"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MODAL: KAMPANYA -->
+<div class="modal-bg" id="campModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="campModalTitle">Yeni Kampanya</h2>
+      <button type="button" class="icon-btn" data-act="close-modal">✕</button>
+    </div>
+
+    <div class="sms-box">
+      <label class="fld" for="smsRaw" style="color:var(--primary-dark);">Banka SMS / Kampanya Metninden Doldur</label>
+      <textarea id="smsRaw" placeholder="Örn: Akbank Axess ile 31 Aralık'a kadar farklı günlerde tek seferde 750 TL ve üzeri 3. akaryakıt harcamanıza 200 TL chip-para!"></textarea>
+      <button type="button" class="btn btn-primary btn-sm mt-6" data-act="parse-sms">Metinden Doldur</button>
+    </div>
+
+    <input type="hidden" id="cId">
+    <div class="grid-2">
+      <div>
+        <label class="fld" for="cCard">Kart</label>
+        <select id="cCard"></select>
+      </div>
+      <div>
+        <label class="fld" for="cSector">Sektör <a href="#" class="helper-link" data-act="open-sector-modal">(+ Yeni)</a></label>
+        <select id="cSector"></select>
+      </div>
+    </div>
+
+    <div class="mt-8">
+      <label class="fld" for="cTitle">Kampanya Başlığı</label>
+      <input type="text" id="cTitle" placeholder="Örn: Akaryakıt 3. Harcamaya 200 TL Chip-Para">
+    </div>
+
+    <div class="grid-2 mt-8">
+      <div>
+        <label class="fld" for="cType">Kampanya Tipi</label>
+        <select id="cType">
+          <option value="fixed">Sabit Ödül (Tek Sefer)</option>
+          <option value="percent">Oranlı (%)</option>
+          <option value="tiered_nth">Kademeli (X. Harcamaya)</option>
+          <option value="tiered_each">Kademeli (Her Harcamaya)</option>
+          <option value="cumulative">Kümülatif (Toplam Harcama)</option>
+          <option value="bracket">Baremli (Aralıklı Ödül)</option>
+        </select>
+      </div>
+      <div>
+        <label class="fld" for="cRewardType">Ödül Türü</label>
+        <select id="cRewardType">
+          <option value="chip-para">Chip-Para</option>
+          <option value="bonus">Bonus</option>
+          <option value="bankkart-lira">Bankkart Lira</option>
+          <option value="maxipuan">MaxiPuan</option>
+          <option value="nakit-iade">Nakit İade</option>
+          <option value="puan">Puan</option>
+          <option value="mil">Mil</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-8">
+      <div>
+        <label class="fld" for="cMinSpend">Alt Harcama Limiti (TL)</label>
+        <input type="text" id="cMinSpend" inputmode="decimal" placeholder="Örn: 750">
+      </div>
+      <div id="cRateWrap" style="display:none;">
+        <label class="fld" for="cRate">Oran (%)</label>
+        <input type="text" id="cRate" inputmode="decimal" placeholder="Örn: 5">
+      </div>
+      <div id="cRewardAmtWrap">
+        <label class="fld" for="cRewardAmount">Ödül Tutarı (TL)</label>
+        <input type="text" id="cRewardAmount" inputmode="decimal" placeholder="Örn: 200">
+      </div>
+    </div>
+
+    <div class="grid-2 mt-8">
+      <div>
+        <label class="fld" for="cMaxReward">Toplam Üst Limit (TL)</label>
+        <input type="text" id="cMaxReward" inputmode="decimal" placeholder="Örn: 500">
+      </div>
+      <div id="cTargetCountWrap" style="display:none;">
+        <label class="fld" for="cTargetCount">Hedef Harcama Adedi</label>
+        <input type="number" id="cTargetCount" min="1" placeholder="Örn: 3">
+      </div>
+      <div id="cMaxCountWrap" style="display:none;">
+        <label class="fld" for="cMaxCount">Maks. Tekrar Adedi</label>
+        <input type="number" id="cMaxCount" min="1" placeholder="Örn: 5">
+      </div>
+      <div id="cTargetSpendWrap" style="display:none;">
+        <label class="fld" for="cTargetSpend">Toplam Harcama Hedefi (TL)</label>
+        <input type="text" id="cTargetSpend" inputmode="decimal" placeholder="Örn: 5000">
+      </div>
+    </div>
+
+    <div id="cBracketWrap" style="display:none;" class="mt-8">
+      <label class="fld">Baremler (Min TL / Max TL [0=Sınırsız] / Ödül TL)</label>
+      <div id="bracketRows"></div>
+      <button type="button" class="btn btn-outline btn-sm" data-act="add-bracket">+ Barem Ekle</button>
+    </div>
+
+    <div class="grid-2 mt-8">
+      <div>
+        <label class="fld" for="cBrand">Marka Şartı (virgülle)</label>
+        <input type="text" id="cBrand" placeholder="Örn: Opet, Shell">
+      </div>
+      <div>
+        <label class="fld" for="cChannel">Ödeme Kanalı</label>
+        <select id="cChannel">
+          <option value="hepsi">Hepsi</option>
+          <option value="fiziki">Sadece Fiziki POS</option>
+          <option value="online">Sadece Online</option>
+          <option value="qr">Sadece QR / Mobil</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2 mt-8">
+      <div>
+        <label class="fld" for="cEndDate">Son Geçerlilik Tarihi</label>
+        <input type="date" id="cEndDate">
+      </div>
+      <div>
+        <label class="fld" for="cUsedReward">Kullanılan Kazanç (TL)</label>
+        <input type="text" id="cUsedReward" inputmode="decimal" placeholder="0">
+      </div>
+    </div>
+
+    <div class="grid-2 mt-8">
+      <div>
+        <label class="fld" for="cCurrentCount">Yapılan Adet (Kademeli)</label>
+        <input type="number" id="cCurrentCount" min="0" value="0">
+      </div>
+      <div>
+        <label class="fld" for="cCurrentSpend">Biriken Harcama (TL)</label>
+        <input type="text" id="cCurrentSpend" inputmode="decimal" value="0">
+      </div>
+    </div>
+
+    <div class="grid-2 mt-10">
+      <label class="check-row"><input type="checkbox" id="cJoined" checked> Kampanyaya Katıldım</label>
+      <label class="check-row"><input type="checkbox" id="cAllBank"> Bankanın Tüm Kartları</label>
+      <label class="check-row"><input type="checkbox" id="cDiffDay"> Farklı Gün Şartı</label>
+      <label class="check-row"><input type="checkbox" id="cDiffMerchant"> Farklı İşyeri Şartı</label>
+      <label class="check-row"><input type="checkbox" id="cExcludeFeeFree"> Aidatsız Kart Hariç</label>
+    </div>
+
+    <button type="button" class="btn btn-primary btn-full mt-12" data-act="save-camp">Kampanyayı Kaydet</button>
+  </div>
+</div>
+
+<!-- MODAL: KART -->
+<div class="modal-bg" id="cardModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="cardModalTitle">Kart Ekle</h2>
+      <button type="button" class="icon-btn" data-act="close-modal">✕</button>
+    </div>
+    <input type="hidden" id="kId">
+    <div class="grid-2">
+      <div>
+        <label class="fld" for="kBank">Banka</label>
+        <input type="text" id="kBank" placeholder="Örn: Akbank">
+      </div>
+      <div>
+        <label class="fld" for="kName">Kart Adı</label>
+        <input type="text" id="kName" placeholder="Örn: Axess">
+      </div>
+    </div>
+    <div class="grid-2 mt-8">
+      <div>
+        <label class="fld" for="kCutDay">Hesap Kesim Günü (1-31)</label>
+        <input type="number" id="kCutDay" min="1" max="31" value="15">
+      </div>
+      <div>
+        <label class="fld" for="kDueOffset">Son Ödeme (+Gün)</label>
+        <input type="number" id="kDueOffset" min="1" max="20" value="10">
+      </div>
+    </div>
+    <div class="grid-2 mt-8">
+      <div>
+        <label class="fld" for="kColor">Kart Rengi</label>
+        <select id="kColor">
+          <option value="#dc2626">Kırmızı</option>
+          <option value="#b91c1c">Bordo</option>
+          <option value="#16a34a">Yeşil</option>
+          <option value="#1d4ed8">Lacivert</option>
+          <option value="#0369a1">Mavi</option>
+          <option value="#7c3aed">Mor</option>
+          <option value="#0f766e">Turkuaz</option>
+          <option value="#ea580c">Turuncu</option>
+          <option value="#334155">Antrasit</option>
+        </select>
+      </div>
+      <div style="display:flex; align-items:flex-end; padding-bottom:4px;">
+        <label class="check-row"><input type="checkbox" id="kFeeFree"> Aidatsız Kart</label>
+      </div>
+    </div>
+    <div class="mt-8">
+      <label class="fld" for="kNote">Kart Notu (Opsiyonel)</label>
+      <input type="text" id="kNote" placeholder="Örn: Aidatsız kart — kampanya hariç şartlarına dikkat">
+    </div>
+    <button type="button" class="btn btn-primary btn-full mt-12" data-act="save-card">Kartı Kaydet</button>
+  </div>
+</div>
+
+<!-- MODAL: SEKTÖR -->
+<div class="modal-bg" id="sectorModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Yeni Sektör Ekle</h2>
+      <button type="button" class="icon-btn" data-act="close-modal">✕</button>
+    </div>
+    <label class="fld" for="sName">Sektör Adı</label>
+    <input type="text" id="sName" placeholder="Örn: Kırtasiye, Evcil Hayvan">
+    <label class="fld mt-8">İkon Seç</label>
+    <div class="emoji-grid" id="emojiPicker"></div>
+    <button type="button" class="btn btn-primary btn-full mt-12" data-act="save-sector">Sektörü Ekle</button>
+  </div>
+</div>
+
+<!-- MODAL: YEDEK METİN -->
+<div class="modal-bg" id="pasteBackupModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Yedeği Metinden Yükle</h2>
+      <button type="button" class="icon-btn" data-act="close-modal">✕</button>
+    </div>
+    <div class="muted">Daha önce kopyaladığınız Kart Asistan yedek metnini buraya yapıştırın.</div>
+    <textarea id="pasteBackupArea" class="mt-8" style="min-height:170px; font-family:ui-monospace, monospace; font-size:12px;" placeholder='{"cards":[...],"sectors":[...],"campaigns":[...]}'></textarea>
+    <button type="button" class="btn btn-primary btn-full mt-10" data-act="apply-paste-backup">Yedeği Yükle</button>
+  </div>
+</div>
+
+<!-- MODAL: ONAY -->
+<div class="modal-bg" id="confirmModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="confirmTitle">Onay</h2>
+      <button type="button" class="icon-btn" data-act="close-modal">✕</button>
+    </div>
+    <div id="confirmMsg" style="font-size:13.5px; color:#334155;"></div>
+    <div class="grid-2 mt-12">
+      <button type="button" class="btn btn-soft" data-act="close-modal">Vazgeç</button>
+      <button type="button" class="btn btn-danger" id="confirmOkBtn">Onayla</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  const STORAGE_KEY = 'kart_asistan_v2';
+  const TR_MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  const REWARD_LABELS = {
+    'chip-para': 'Chip-Para',
+    'bonus': 'Bonus',
+    'bankkart-lira': 'Bankkart Lira',
+    'maxipuan': 'MaxiPuan',
+    'nakit-iade': 'Nakit İade',
+    'puan': 'Puan',
+    'mil': 'Mil'
+  };
+  const TYPE_LABELS = {
+    fixed: 'Sabit Ödül',
+    percent: 'Oranlı (%)',
+    tiered_nth: 'X. Harcamaya',
+    tiered_each: 'Her Harcamaya',
+    cumulative: 'Kümülatif',
+    bracket: 'Baremli'
+  };
+  const CHANNEL_LABELS = {
+    hepsi: 'Hepsi',
+    fiziki: 'Fiziki POS',
+    online: 'Online / İnternet',
+    qr: 'QR / Mobil Temassız'
+  };
+  const EMOJIS = ['⛽', '🛒', '🍽️', '👕', '📱', '✈️', '📚', '💊', '🧾', '📦', '🏠', '🚗', '🎮', '🎁', '🧸', '🎬', '☕', '🐾', '🔧', '💡'];
+
+  let state = {
+    cards: [],
+    sectors: [],
+    campaigns: [],
+    transactions: [],
+    lastBackupAt: ''
+  };
+
+  let ui = {
+    tab: 'pay',
+    selectedSector: 'akaryakit',
+    pickedEmoji: '📚',
+    editingBrackets: [],
+    confirmCallback: null,
+    toastTimer: null
+  };
+
+  // --- YARDIMCI FONKSİYONLAR ---
+  function $(id) { return document.getElementById(id); }
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function norm(str) {
+    return String(str || '').toLocaleLowerCase('tr-TR')
+      .replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's')
+      .replace(/ı/g, 'i').replace(/ö/g, 'o').replace(/ç/g, 'c')
+      .replace(/[^a-z0-9]+/g, ' ').trim();
+  }
+
+  function uid(prefix) {
+    return (prefix || 'id') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+  }
+
+  function parseTrNum(val) {
+    if (typeof val === 'number') return isFinite(val) ? val : 0;
+    let s = String(val || '').trim().replace(/[^\d.,]/g, '');
+    if (!s) return 0;
+    if (s.includes(',') && s.includes('.')) {
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+        s = s.replace(/\./g, '').replace(',', '.');
+      } else {
+        s = s.replace(/,/g, '');
+      }
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    } else if (/\.\d{3}(\.|$)/.test(s)) {
+      s = s.replace(/\./g, '');
+    }
+    const n = parseFloat(s);
+    return isFinite(n) && n >= 0 ? n : 0;
+  }
+
+  function fmt(n) {
+    const num = Number(n) || 0;
+    return new Intl.NumberFormat('tr-TR', {
+      minimumFractionDigits: Math.abs(num % 1) > 0.004 ? 2 : 0,
+      maximumFractionDigits: 2
+    }).format(num) + ' TL';
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function nowTime() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  function currentMonthISO() {
+    return todayISO().slice(0, 7);
+  }
+
+  function endOfMonthISO(offsetMonths) {
+    const d = new Date();
+    const target = new Date(d.getFullYear(), d.getMonth() + (offsetMonths || 0) + 1, 0);
+    return target.getFullYear() + '-' + String(target.getMonth() + 1).padStart(2, '0') + '-' + String(target.getDate()).padStart(2, '0');
+  }
+
+  function daysUntil(isoStr) {
+    if (!isoStr) return 999;
+    const p = String(isoStr).split('-');
+    if (p.length !== 3) return 999;
+    const t = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((t.getTime() - today.getTime()) / 86400000);
+  }
+
+  function fmtDateTR(isoStr) {
+    if (!isoStr) return '-';
+    const p = String(isoStr).split('-');
+    return p.length === 3 ? (p[2] + '.' + p[1] + '.' + p[0]) : isoStr;
+  }
+
+  function calcDueDays(cutDay, dueOffset) {
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const cDay = Math.max(1, Math.min(31, Number(cutDay) || 1));
+    const offset = Math.max(1, Math.min(25, Number(dueOffset) || 10));
+    let y = today.getFullYear();
+    let m = today.getMonth();
+    let maxD = new Date(y, m + 1, 0).getDate();
+    let cutDate = new Date(y, m, Math.min(cDay, maxD));
+    if (today.getTime() > cutDate.getTime()) {
+      m += 1;
+      maxD = new Date(y, m + 1, 0).getDate();
+      cutDate = new Date(y, m, Math.min(cDay, maxD));
+    }
+    const dueDate = new Date(cutDate.getFullYear(), cutDate.getMonth(), cutDate.getDate() + offset);
+    const days = Math.round((dueDate.getTime() - today.getTime()) / 86400000);
+    return {
+      days,
+      dueStr: String(dueDate.getDate()).padStart(2, '0') + '.' + String(dueDate.getMonth() + 1).padStart(2, '0')
+    };
+  }
+
+  function toast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(ui.toastTimer);
+    ui.toastTimer = setTimeout(() => el.classList.remove('show'), 2900);
+  }
+
+  function showConfirm(title, msg, cb) {
+    $('confirmTitle').textContent = title;
+    $('confirmMsg').textContent = msg;
+    ui.confirmCallback = cb;
+    $('confirmModal').classList.add('open');
+  }
+
+  function closeModals() {
+    document.querySelectorAll('.modal-bg').forEach(m => m.classList.remove('open'));
+  }
+
+  // --- VARSAYILAN BAŞLANGIÇ VERİLERİ ---
+  function buildSeedState() {
+    const eom = endOfMonthISO(0);
+    return {
+      cards: [
+        { id: 'c_akbank', bank: 'Akbank', name: 'Axess', color: '#dc2626', cutDay: 15, dueOffset: 10, feeFree: false, note: '' },
+        { id: 'c_ziraat', bank: 'Ziraat Bankası', name: 'Bankkart', color: '#b91c1c', cutDay: 20, dueOffset: 10, feeFree: false, note: '' },
+        { id: 'c_garanti', bank: 'Garanti BBVA', name: 'Free Kart', color: '#16a34a', cutDay: 18, dueOffset: 10, feeFree: true, note: 'Aidatsız kart — kampanya hariç şartlarına dikkat' },
+        { id: 'c_qnb', bank: 'QNB Finansbank', name: 'CardFinans', color: '#1d4ed8', cutDay: 10, dueOffset: 10, feeFree: false, note: '' },
+        { id: 'c_isbank', bank: 'İş Bankası', name: 'Maximum', color: '#0369a1', cutDay: 25, dueOffset: 10, feeFree: false, note: '' },
+        { id: 'c_onbank', bank: 'ON Bank', name: 'ON Kart', color: '#7c3aed', cutDay: 1, dueOffset: 10, feeFree: true, note: '' }
+      ],
+      sectors: [
+        { id: 'akaryakit', name: 'Akaryakıt', icon: '⛽', isSystem: false },
+        { id: 'market', name: 'Market', icon: '🛒', isSystem: false },
+        { id: 'yemek', name: 'Yemek / Kafe', icon: '🍽️', isSystem: false },
+        { id: 'giyim', name: 'Giyim', icon: '👕', isSystem: false },
+        { id: 'eticaret', name: 'E-Ticaret', icon: '📱', isSystem: false },
+        { id: 'seyahat', name: 'Seyahat', icon: '✈️', isSystem: false },
+        { id: 'egitim', name: 'Eğitim / Kitap', icon: '📚', isSystem: false },
+        { id: 'saglik', name: 'Sağlık', icon: '💊', isSystem: false },
+        { id: 'fatura', name: 'Fatura', icon: '🧾', isSystem: false },
+        { id: 'diger', name: 'Diğer', icon: '📦', isSystem: true }
+      ],
+      campaigns: [
+        {
+          id: 'cmp_akb_1',
+          cardId: 'c_akbank',
+          allCardsForBank: true,
+          bank: 'Akbank',
+          sectorId: 'akaryakit',
+          title: 'Akaryakıt 3. Harcamaya 200 TL Chip-Para',
+          brand: '',
+          type: 'tiered_nth',
+          rewardType: 'chip-para',
+          minSpend: 750,
+          rate: 0,
+          rewardAmount: 200,
+          maxReward: 200,
+          targetCount: 3,
+          maxCount: 1,
+          targetSpend: 0,
+          brackets: [],
+          currentCount: 1,
+          currentSpend: 0,
+          usedReward: 0,
+          diffDay: true,
+          diffMerchant: false,
+          excludeFeeFree: false,
+          channel: 'hepsi',
+          endDate: eom,
+          joined: true,
+          active: true,
+          usedLog: []
+        },
+        {
+          id: 'cmp_akb_2',
+          cardId: 'c_akbank',
+          allCardsForBank: false,
+          bank: 'Akbank',
+          sectorId: 'akaryakit',
+          title: 'Opet %5 Chip-Para',
+          brand: 'Opet',
+          type: 'percent',
+          rewardType: 'chip-para',
+          minSpend: 500,
+          rate: 5,
+          rewardAmount: 0,
+          maxReward: 150,
+          targetCount: 0,
+          maxCount: 0,
+          targetSpend: 0,
+          brackets: [],
+          currentCount: 0,
+          currentSpend: 0,
+          usedReward: 0,
+          diffDay: false,
+          diffMerchant: false,
+          excludeFeeFree: false,
+          channel: 'fiziki',
+          endDate: eom,
+          joined: true,
+          active: true,
+          usedLog: []
+        },
+        {
+          id: 'cmp_gar_1',
+          cardId: 'c_garanti',
+          allCardsForBank: true,
+          bank: 'Garanti BBVA',
+          sectorId: 'market',
+          title: 'Her 1.000 TL Market Alışverişine 100 TL Bonus',
+          brand: '',
+          type: 'tiered_each',
+          rewardType: 'bonus',
+          minSpend: 1000,
+          rate: 0,
+          rewardAmount: 100,
+          maxReward: 500,
+          targetCount: 0,
+          maxCount: 5,
+          targetSpend: 0,
+          brackets: [],
+          currentCount: 1,
+          currentSpend: 0,
+          usedReward: 100,
+          diffDay: true,
+          diffMerchant: true,
+          excludeFeeFree: true,
+          channel: 'hepsi',
+          endDate: eom,
+          joined: true,
+          active: true,
+          usedLog: []
+        },
+        {
+          id: 'cmp_zir_1',
+          cardId: 'c_ziraat',
+          allCardsForBank: true,
+          bank: 'Ziraat Bankası',
+          sectorId: 'market',
+          title: 'Aylık Toplam 5.000 TL Markete 250 TL Bankkart Lira',
+          brand: '',
+          type: 'cumulative',
+          rewardType: 'bankkart-lira',
+          minSpend: 0,
+          rate: 0,
+          rewardAmount: 250,
+          maxReward: 250,
+          targetCount: 0,
+          maxCount: 1,
+          targetSpend: 5000,
+          brackets: [],
+          currentCount: 0,
+          currentSpend: 1800,
+          usedReward: 0,
+          diffDay: false,
+          diffMerchant: false,
+          excludeFeeFree: false,
+          channel: 'hepsi',
+          endDate: eom,
+          joined: true,
+          active: true,
+          usedLog: []
+        }
+      ],
+      transactions: [],
+      lastBackupAt: ''
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return buildSeedState();
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') return buildSeedState();
+      const s = {
+        cards: Array.isArray(parsed.cards) ? parsed.cards : buildSeedState().cards,
+        sectors: Array.isArray(parsed.sectors) ? parsed.sectors : buildSeedState().sectors,
+        campaigns: Array.isArray(parsed.campaigns) ? parsed.campaigns : [],
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+        lastBackupAt: parsed.lastBackupAt || ''
+      };
+      if (!s.sectors.find(x => x.id === 'diger')) {
+        s.sectors.push({ id: 'diger', name: 'Diğer', icon: '📦', isSystem: true });
+      }
+      return s;
+    } catch (e) {
+      return buildSeedState();
+    }
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      toast('Cihaz hafızasına kaydedilemedi!');
+    }
+  }
+
+  // --- YEDEK HATIRLATMA ---
+  function getBackupStatus() {
+    if (!state.lastBackupAt) return { needsReminder: true, days: null, label: 'Henüz yedek alınmadı' };
+    const ts = new Date(state.lastBackupAt).getTime();
+    if (!isFinite(ts)) return { needsReminder: true, days: null, label: 'Henüz yedek alınmadı' };
+    const days = Math.floor((Date.now() - ts) / 86400000);
+    return {
+      needsReminder: days > 7,
+      days,
+      label: days === 0 ? 'Son yedek: Bugün' : ('Son yedek: ' + days + ' gün önce')
+    };
+  }
+
+  function updateHeader() {
+    const activeCount = state.campaigns.filter(c => c.active && daysUntil(c.endDate) >= 0).length;
+    $('topbarSub').textContent = state.cards.length + ' kart · ' + activeCount + ' aktif kampanya';
+    $('headerMonth').textContent = TR_MONTHS[new Date().getMonth()];
+    const b = getBackupStatus();
+    $('navBackupDot').style.display = b.needsReminder ? 'block' : 'none';
+  }
+
+  // --- KAMPANYA DEĞERLENDİRME & STACKING MOTORU ---
+  function campaignMatchesCard(cmp, card) {
+    if (cmp.cardId === card.id) return true;
+    if (cmp.allCardsForBank && norm(cmp.bank) === norm(card.bank)) return true;
+    return false;
+  }
+
+  function getRemainingLimit(cmp) {
+    const max = Number(cmp.maxReward) || 0;
+    const used = Number(cmp.usedReward) || 0;
+    if (max <= 0) return Infinity;
+    return Math.max(0, max - used);
+  }
+
+  function evaluateCampaign(cmp, card, ctx) {
+    const out = {
+      cmp,
+      eligible: false,
+      blockedReason: '',
+      warnings: [],
+      instantReward: 0,
+      rewardDelta: 0,
+      countDelta: 0,
+      spendDelta: 0,
+      progressBonus: 0,
+      progressText: '',
+      nudge: null
+    };
+
+    if (!cmp.active) { out.blockedReason = 'Pasif'; return out; }
+    if (cmp.endDate && daysUntil(cmp.endDate) < 0) { out.blockedReason = 'Süresi doldu'; return out; }
+    if (cmp.sectorId !== ctx.sectorId) { out.blockedReason = 'Farklı sektör'; return out; }
+    if (!campaignMatchesCard(cmp, card)) { out.blockedReason = 'Farklı kart'; return out; }
+
+    // Aidatsız kart uyarısı
+    if (cmp.excludeFeeFree && card.feeFree) {
+      out.blockedReason = 'Aidatsız kart hariç';
+      out.warnings.push(card.name + ' (aidatsız) hariç olabilir');
+      return out;
+    }
+
+    // Kanal kontrolü
+    if (cmp.channel && cmp.channel !== 'hepsi') {
+      if (ctx.channel !== 'hepsi' && cmp.channel !== ctx.channel) {
+        out.blockedReason = 'Kanal şartı: ' + (CHANNEL_LABELS[cmp.channel] || cmp.channel);
+        return out;
+      }
+      if (ctx.channel === 'hepsi') {
+        out.warnings.push('Sadece ' + (CHANNEL_LABELS[cmp.channel] || cmp.channel));
+      }
+    }
+
+    // Marka kontrolü
+    if (cmp.brand && cmp.brand.trim()) {
+      const allowed = cmp.brand.split(',').map(norm).filter(Boolean);
+      const mNorm = norm(ctx.merchant);
+      if (!mNorm) {
+        out.warnings.push('Marka şartı: ' + cmp.brand);
+      } else if (!allowed.some(a => mNorm.includes(a) || a.includes(mNorm))) {
+        out.blockedReason = 'Marka şartı: ' + cmp.brand;
+        return out;
+      }
+    }
+
+    // Aynı gün / farklı işyeri kontrolü
+    const logs = Array.isArray(cmp.usedLog) ? cmp.usedLog : [];
+    if (cmp.diffDay && logs.some(l => l.date === ctx.today)) {
+      out.blockedReason = 'Bugün kullanıldı (farklı gün şartı)';
+      return out;
+    }
+    if (cmp.diffMerchant && ctx.merchant && logs.some(l => l.merchant && norm(l.merchant) === norm(ctx.merchant))) {
+      out.blockedReason = 'Bu işyerinde daha önce kullanıldı';
+      return out;
+    }
+
+    const rem = getRemainingLimit(cmp);
+    if (rem <= 0) { out.blockedReason = 'Limit doldu'; return out; }
+
+    const amt = ctx.amount;
+    const minS = Number(cmp.minSpend) || 0;
+    const rewardAmt = Number(cmp.rewardAmount) || 0;
+    const usedCount = Number(cmp.currentCount) || 0;
+    const usedSpend = Number(cmp.currentSpend) || 0;
+
+    if (!cmp.joined) out.warnings.push('Katılım gerekli');
+
+    if (cmp.type === 'fixed') {
+      if (cmp.maxCount > 0 && usedCount >= cmp.maxCount) { out.blockedReason = 'Adet sınırı doldu'; return out; }
+      if (amt > 0 && amt < minS) {
+        const diff = minS - amt;
+        if (diff <= Math.max(500, minS * 0.5)) {
+          out.nudge = { add: diff, newAmt: minS, text: fmt(minS) + ' yaparsan +' + fmt(Math.min(rewardAmt, rem)) };
+        }
+        out.blockedReason = 'Alt limit: ' + fmt(minS);
+        return out;
+      }
+      out.eligible = true;
+      if (amt > 0) {
+        const gain = Math.min(rewardAmt, rem);
+        out.instantReward = gain; out.rewardDelta = gain; out.countDelta = 1; out.spendDelta = amt;
+      }
+      out.progressText = 'Kalan limit: ' + (rem === Infinity ? 'Sınırsız' : fmt(rem));
+    } else if (cmp.type === 'percent') {
+      const rate = Number(cmp.rate) || 0;
+      if (amt > 0 && amt < minS) {
+        const diff = minS - amt;
+        if (diff <= Math.max(500, minS * 0.5)) {
+          const pot = Math.min(minS * rate / 100, rem);
+          out.nudge = { add: diff, newAmt: minS, text: fmt(minS) + ' yaparsan +' + fmt(pot) };
+        }
+        out.blockedReason = 'Alt limit: ' + fmt(minS);
+        return out;
+      }
+      out.eligible = true;
+      if (amt > 0) {
+        const gain = Math.min(amt * rate / 100, rem);
+        out.instantReward = gain; out.rewardDelta = gain; out.countDelta = 1; out.spendDelta = amt;
+      }
+      out.progressText = '%' + rate + ' · Kalan: ' + (rem === Infinity ? 'Sınırsız' : fmt(rem));
+    } else if (cmp.type === 'tiered_nth') {
+      const target = Math.max(1, Number(cmp.targetCount) || 1);
+      if (usedCount >= target) { out.blockedReason = 'Hedef tamamlandı'; return out; }
+      if (amt > 0 && amt < minS) {
+        const diff = minS - amt;
+        if (diff <= Math.max(500, minS * 0.5)) {
+          const isFinal = (usedCount + 1 >= target);
+          out.nudge = {
+            add: diff,
+            newAmt: minS,
+            text: fmt(minS) + ' yaparsan ' + (isFinal ? ('hemen +' + fmt(Math.min(rewardAmt, rem)) + '!') : ('adım ' + (usedCount + 1) + '/' + target))
+          };
+        }
+        out.blockedReason = 'Alt limit: ' + fmt(minS);
+        return out;
+      }
+      out.eligible = true;
+      const nextCount = usedCount + 1;
+      if (amt > 0) {
+        out.countDelta = 1; out.spendDelta = amt;
+        if (nextCount >= target) {
+          const gain = Math.min(rewardAmt, rem);
+          out.instantReward = gain; out.rewardDelta = gain;
+          out.progressText = nextCount + '/' + target + ' · ÖDÜL TAMAMLANIYOR!';
+        } else {
+          out.progressBonus = (Math.min(rewardAmt, rem) / target) * 0.9;
+          out.progressText = usedCount + '/' + target + ' → ' + nextCount + '/' + target + ' (' + (target - nextCount) + ' adım kaldı · Ödül: ' + fmt(rewardAmt) + ')';
+        }
+      } else {
+        out.progressText = usedCount + '/' + target + ' tamamlandı · Ödül: ' + fmt(rewardAmt);
+        out.progressBonus = (Math.min(rewardAmt, rem) / target) * 0.7;
+      }
+    } else if (cmp.type === 'tiered_each') {
+      const maxC = Number(cmp.maxCount) || 0;
+      if (maxC > 0 && usedCount >= maxC) { out.blockedReason = 'Maks. tekrar doldu'; return out; }
+      if (amt > 0 && amt < minS) {
+        const diff = minS - amt;
+        if (diff <= Math.max(500, minS * 0.5)) {
+          out.nudge = { add: diff, newAmt: minS, text: fmt(minS) + ' yaparsan +' + fmt(Math.min(rewardAmt, rem)) };
+        }
+        out.blockedReason = 'Alt limit: ' + fmt(minS);
+        return out;
+      }
+      out.eligible = true;
+      if (amt > 0) {
+        const gain = Math.min(rewardAmt, rem);
+        out.instantReward = gain; out.rewardDelta = gain; out.countDelta = 1; out.spendDelta = amt;
+      }
+      out.progressText = (maxC > 0 ? (usedCount + '/' + maxC + ' adet · ') : '') + 'Kalan: ' + (rem === Infinity ? 'Sınırsız' : fmt(rem));
+    } else if (cmp.type === 'cumulative') {
+      const targetS = Math.max(1, Number(cmp.targetSpend) || 1);
+      if (usedSpend >= targetS) { out.blockedReason = 'Hedef tamamlandı'; return out; }
+      if (amt > 0 && minS > 0 && amt < minS) {
+        const diff = minS - amt;
+        if (diff <= Math.max(500, minS * 0.5)) {
+          out.nudge = { add: diff, newAmt: minS, text: fmt(minS) + ' yaparsan toplam hedefe sayılır' };
+        }
+        out.blockedReason = 'İşlem alt limiti: ' + fmt(minS);
+        return out;
+      }
+      out.eligible = true;
+      if (amt > 0) {
+        const after = usedSpend + amt;
+        out.spendDelta = amt; out.countDelta = 1;
+        if (after >= targetS) {
+          const gain = Math.min(rewardAmt, rem);
+          out.instantReward = gain; out.rewardDelta = gain;
+          out.progressText = fmt(after) + ' / ' + fmt(targetS) + ' · HEDEF TAMAMLANIYOR!';
+        } else {
+          out.progressBonus = (Math.min(rewardAmt, rem) * (amt / targetS)) * 0.85;
+          out.progressText = fmt(usedSpend) + ' → ' + fmt(after) + ' / ' + fmt(targetS) + ' (Kalan: ' + fmt(targetS - after) + ')';
+        }
+      } else {
+        out.progressText = fmt(usedSpend) + ' / ' + fmt(targetS) + ' · Ödül: ' + fmt(rewardAmt);
+        out.progressBonus = (Math.min(rewardAmt, rem) * (usedSpend / targetS)) * 0.5;
+      }
+    } else if (cmp.type === 'bracket') {
+      const list = (Array.isArray(cmp.brackets) ? cmp.brackets : [])
+        .map(b => ({ min: Number(b.min) || 0, max: Number(b.max) || 0, reward: Number(b.reward) || 0 }))
+        .sort((a, b) => a.min - b.min);
+      if (!list.length) { out.blockedReason = 'Barem tanımsız'; return out; }
+      if (amt <= 0) {
+        out.eligible = true;
+        out.progressText = list.length + ' barem · Kalan: ' + (rem === Infinity ? 'Sınırsız' : fmt(rem));
+      } else {
+        let hit = null;
+        let nextB = null;
+        for (let i = 0; i < list.length; i++) {
+          const b = list[i];
+          if (amt >= b.min && (b.max === 0 || amt <= b.max)) hit = b;
+          if (!nextB && b.min > amt) nextB = b;
+        }
+        if (nextB) {
+          const diff = nextB.min - amt;
+          if (diff <= Math.max(600, nextB.min * 0.45)) {
+            out.nudge = { add: diff, newAmt: nextB.min, text: fmt(nextB.min) + ' yaparsan +' + fmt(Math.min(nextB.reward, rem)) };
+          }
+        }
+        if (!hit) {
+          out.blockedReason = 'Alt barem: ' + fmt(list[0].min);
+          return out;
+        }
+        out.eligible = true;
+        const gain = Math.min(hit.reward, rem);
+        out.instantReward = gain; out.rewardDelta = gain; out.countDelta = 1; out.spendDelta = amt;
+        out.progressText = fmt(hit.min) + (hit.max ? ('–' + fmt(hit.max)) : '+') + ' baremi · Kalan: ' + (rem === Infinity ? 'Sınırsız' : fmt(rem));
+      }
+    }
+
+    return out;
+  }
+
+  // --- RENDER: ÖDEME SEKMESİ ---
+  function renderPay() {
+    $('paySectorGrid').innerHTML = state.sectors.map(s => `
+      <button type="button" class="sector-btn ${s.id === ui.selectedSector ? 'active' : ''}" data-act="select-sector" data-id="${esc(s.id)}">
+        <span class="ic">${esc(s.icon || '📦')}</span>
+        <span>${esc(s.name)}</span>
+      </button>
+    `).join('');
+
+    const brands = new Set();
+    state.campaigns.forEach(c => {
+      if (c.active && c.sectorId === ui.selectedSector && c.brand && daysUntil(c.endDate) >= 0) {
+        c.brand.split(',').map(b => b.trim()).filter(Boolean).forEach(b => brands.add(b));
+      }
+    });
+    const curMerchantNorm = norm($('payMerchant').value);
+    $('brandQuickChips').innerHTML = Array.from(brands).map(b =>
+      `<button type="button" class="chip chip-brand ${curMerchantNorm === norm(b) ? 'active' : ''}" data-act="set-merchant" data-val="${esc(b)}">🏷️ ${esc(b)}</button>`
+    ).join('');
+
+    const amt = parseTrNum($('payAmount').value);
+    const merchant = $('payMerchant').value.trim();
+    const channel = $('payChannel').value;
+    const today = todayISO();
+    const ctx = { sectorId: ui.selectedSector, amount: amt, merchant, channel, today };
+
+    const secObj = state.sectors.find(s => s.id === ui.selectedSector);
+    $('recSubtitle').textContent = (secObj ? secObj.name : '') + (amt > 0 ? (' · ' + fmt(amt)) : ' · Tutar girmeden önizleme');
+
+    const cardResults = state.cards.map(card => {
+      const due = calcDueDays(card.cutDay, card.dueOffset);
+      const relevant = state.campaigns.filter(c => c.sectorId === ui.selectedSector && campaignMatchesCard(c, card));
+      const evals = relevant.map(c => evaluateCampaign(c, card, ctx));
+      const eligibleJoined = evals.filter(e => e.eligible && e.cmp.joined);
+      const eligibleUnjoined = evals.filter(e => e.eligible && !e.cmp.joined);
+      const blocked = evals.filter(e => !e.eligible && e.blockedReason !== 'Farklı kart' && e.blockedReason !== 'Farklı sektör');
+      const nudges = evals.map(e => e.nudge).filter(Boolean);
+
+      const totalInstant = eligibleJoined.reduce((s, e) => s + e.instantReward, 0);
+      const totalProgBonus = eligibleJoined.reduce((s, e) => s + e.progressBonus, 0);
+      const unjoinedPotential = eligibleUnjoined.reduce((s, e) => s + Math.max(e.instantReward, e.progressBonus), 0);
+      const score = totalInstant + totalProgBonus + (eligibleJoined.length > 0 ? 0.01 : 0);
+
+      return { card, due, eligibleJoined, eligibleUnjoined, blocked, nudges, totalInstant, totalProgBonus, unjoinedPotential, score };
+    });
+
+    cardResults.sort((a, b) => {
+      if (Math.abs(b.score - a.score) > 0.01) return b.score - a.score;
+      if (Math.abs(b.unjoinedPotential - a.unjoinedPotential) > 0.01) return b.unjoinedPotential - a.unjoinedPotential;
+      return b.due.days - a.due.days;
+    });
+
+    const listEl = $('recList');
+    if (!cardResults.length) {
+      listEl.innerHTML = '<div class="card empty">Henüz kart eklenmedi. Kartlar sekmesinden kart ekleyebilirsiniz.</div>';
+      return;
+    }
+
+    const bestScore = cardResults[0].score;
+    listEl.innerHTML = cardResults.map((r, idx) => {
+      const isBest = idx === 0 && bestScore > 0;
+      const hasProgressOnly = r.totalInstant <= 0 && r.eligibleJoined.length > 0;
+      const mainVal = r.totalInstant > 0 ? ('+' + fmt(r.totalInstant)) : (hasProgressOnly ? 'İlerleme' : '0 TL');
+
+      let bodyHtml = '';
+      if (r.eligibleJoined.length) {
+        bodyHtml += r.eligibleJoined.map(e => {
+          const daysLeft = daysUntil(e.cmp.endDate);
+          const pct = e.cmp.type === 'cumulative' && e.cmp.targetSpend > 0
+            ? Math.min(100, Math.round((((Number(e.cmp.currentSpend) || 0) + amt) / e.cmp.targetSpend) * 100))
+            : (e.cmp.type === 'tiered_nth' && e.cmp.targetCount > 0
+              ? Math.min(100, Math.round((((Number(e.cmp.currentCount) || 0) + (amt > 0 ? 1 : 0)) / e.cmp.targetCount) * 100))
+              : (e.cmp.maxReward > 0 ? Math.min(100, Math.round(((Number(e.cmp.usedReward) || 0) / e.cmp.maxReward) * 100)) : null));
+
+          return `
+            <div class="stack-item">
+              <div class="row between" style="align-items:flex-start;">
+                <div style="min-width:0;">
+                  <div style="font-weight:700; font-size:13px;">${esc(e.cmp.title)}</div>
+                  <div class="muted">${esc(e.progressText)}</div>
+                  <div class="row-wrap mt-6">
+                    <span class="badge">${esc(REWARD_LABELS[e.cmp.rewardType] || e.cmp.rewardType)}</span>
+                    ${daysLeft <= 3 && daysLeft >= 0 ? `<span class="badge badge-danger">Son ${daysLeft === 0 ? 'gün!' : (daysLeft + ' gün!')}</span>` : ''}
+                    ${e.warnings.map(w => `<span class="badge badge-warn">⚠ ${esc(w)}</span>`).join('')}
+                  </div>
+                </div>
+                <strong style="color:var(--primary-dark); font-size:13px; white-space:nowrap;">${e.instantReward > 0 ? ('+' + fmt(e.instantReward)) : '0 TL'}</strong>
+              </div>
+              ${pct !== null ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (r.eligibleUnjoined.length) {
+        bodyHtml += r.eligibleUnjoined.map(e => `
+          <div class="stack-item">
+            <div class="row between">
+              <div>
+                <span class="badge badge-info">Katılırsan ${e.instantReward > 0 ? ('+' + fmt(e.instantReward)) : (e.cmp.rewardAmount ? ('+' + fmt(e.cmp.rewardAmount)) : 'avantaj')}</span>
+                <div style="font-weight:700; font-size:12.5px; margin-top:4px;">${esc(e.cmp.title)}</div>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-act="mark-joined" data-id="${esc(e.cmp.id)}">Katıldım</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      if (r.nudges.length) {
+        const bestN = r.nudges.slice().sort((a, b) => a.add - b.add)[0];
+        bodyHtml += `
+          <div class="nudge-box">
+            <span>⚡ <strong>Eşiği kaçırdın!</strong> +${esc(fmt(bestN.add))} ekle → ${esc(bestN.text)}</span>
+            <button type="button" class="btn btn-warn btn-sm" data-act="set-amount" data-val="${esc(String(bestN.newAmt))}">${esc(fmt(bestN.newAmt))}</button>
+          </div>
+        `;
+      }
+
+      if (r.blocked.length && !r.eligibleJoined.length && !r.eligibleUnjoined.length) {
+        bodyHtml += r.blocked.slice(0, 2).map(b =>
+          `<div class="stack-item muted">🚫 ${esc(b.cmp.title)}: <strong>${esc(b.blockedReason)}</strong></div>`
+        ).join('');
+      }
+
+      const canLog = amt > 0 && r.eligibleJoined.length > 0;
+      return `
+        <div class="rec-card ${isBest ? 'best' : ''}">
+          <div class="rec-head">
+            <div style="min-width:0;">
+              <div class="row-wrap">
+                <span class="color-dot" style="background:${esc(r.card.color || '#0f766e')};"></span>
+                <span class="rec-bank">${esc(r.card.bank)}</span>
+                ${isBest ? '<span class="badge badge-best">★ En Avantajlı</span>' : ''}
+                ${r.eligibleJoined.length > 1 ? `<span class="badge badge-ok">${r.eligibleJoined.length} Kampanya Birleşti</span>` : ''}
+              </div>
+              <div class="rec-name">${esc(r.card.name)} ${r.card.feeFree ? '<span class="badge">Aidatsız</span>' : ''}</div>
+              <div class="row-wrap mt-6">
+                <span class="badge badge-info">Vade: ${r.due.days} gün (${esc(r.due.dueStr)})</span>
+                ${r.card.note ? `<span class="muted">· ${esc(r.card.note)}</span>` : ''}
+              </div>
+            </div>
+            <div class="rec-gain">
+              <div class="rec-gain-val ${r.totalInstant <= 0 ? 'zero' : ''}">${esc(mainVal)}</div>
+              <div class="rec-gain-sub">${r.totalInstant > 0 ? 'Anlık Kazanç' : (hasProgressOnly ? 'Hedefe Sayılır' : 'Kampanya Yok')}</div>
+            </div>
+          </div>
+          ${bodyHtml}
+          ${canLog ? `<button type="button" class="btn btn-primary btn-full mt-10" data-act="log-tx" data-card="${esc(r.card.id)}">Bu Kartla Harcamayı İşle (${esc(fmt(amt))})</button>` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function logTransaction(cardId) {
+    const amt = parseTrNum($('payAmount').value);
+    if (amt <= 0) { toast('Önce geçerli bir tutar girin.'); return; }
+    const card = state.cards.find(c => c.id === cardId);
+    if (!card) return;
+    const merchant = $('payMerchant').value.trim();
+    const channel = $('payChannel').value;
+    const today = todayISO();
+    const ctx = { sectorId: ui.selectedSector, amount: amt, merchant, channel, today };
+
+    const hits = state.campaigns
+      .filter(c => c.sectorId === ui.selectedSector && campaignMatchesCard(c, card))
+      .map(c => evaluateCampaign(c, card, ctx))
+      .filter(e => e.eligible && e.cmp.joined);
+
+    if (!hits.length) { toast('Bu kartta işlenecek aktif kampanya yok.'); return; }
+
+    const txId = uid('tx');
+    let totalReward = 0;
+    const items = hits.map(e => {
+      const c = e.cmp;
+      c.usedReward = Math.round(((Number(c.usedReward) || 0) + e.rewardDelta) * 100) / 100;
+      c.currentCount = (Number(c.currentCount) || 0) + e.countDelta;
+      c.currentSpend = Math.round(((Number(c.currentSpend) || 0) + e.spendDelta) * 100) / 100;
+      if (!Array.isArray(c.usedLog)) c.usedLog = [];
+      c.usedLog.push({ txId, date: today, merchant });
+      totalReward += e.rewardDelta;
+      return {
+        campaignId: c.id,
+        campaignTitle: c.title,
+        rewardType: c.rewardType,
+        rewardDelta: e.rewardDelta,
+        countDelta: e.countDelta,
+        spendDelta: e.spendDelta
+      };
+    });
+    totalReward = Math.round(totalReward * 100) / 100;
+
+    state.transactions.unshift({
+      id: txId,
+      date: today,
+      time: nowTime(),
+      month: today.slice(0, 7),
+      sectorId: ui.selectedSector,
+      merchant,
+      amount: amt,
+      cardId: card.id,
+      cardLabel: card.bank + ' ' + card.name,
+      totalReward,
+      items
+    });
+
+    $('payAmount').value = '';
+    $('payMerchant').value = '';
+    saveState();
+    renderAll();
+    toast(totalReward > 0 ? ('Harcama işlendi! +' + fmt(totalReward) + ' kazanıldı') : 'Harcama işlendi! Hedef ilerletildi.');
+  }
+
+  // --- RENDER: KAMPANYA SEKMESİ ---
+  function renderCampaigns() {
+    const fSec = $('campFilterSector');
+    const prevSec = fSec.value || 'all';
+    fSec.innerHTML = '<option value="all">Tüm Sektörler</option>' +
+      state.sectors.map(s => `<option value="${esc(s.id)}">${esc(s.icon)} ${esc(s.name)}</option>`).join('');
+    fSec.value = prevSec;
+
+    const status = $('campFilterStatus').value || 'active';
+    const list = state.campaigns.filter(c => {
+      if (fSec.value !== 'all' && c.sectorId !== fSec.value) return false;
+      const d = daysUntil(c.endDate);
+      if (status === 'active') return c.active && d >= 0;
+      if (status === 'unjoined') return c.active && d >= 0 && !c.joined;
+      if (status === 'expiring') return c.active && d >= 0 && d <= 3;
+      if (status === 'expired') return d < 0 || !c.active;
+      return true;
+    });
+
+    const el = $('campList');
+    if (!list.length) {
+      el.innerHTML = '<div class="card empty">Bu filtreye uygun kampanya bulunamadı.</div>';
+      return;
+    }
+
+    el.innerHTML = list.map(c => {
+      const sec = state.sectors.find(s => s.id === c.sectorId) || { icon: '📦', name: 'Diğer' };
+      const card = state.cards.find(k => k.id === c.cardId);
+      const d = daysUntil(c.endDate);
+      const maxR = Number(c.maxReward) || 0;
+      const usedR = Number(c.usedReward) || 0;
+      const pct = maxR > 0 ? Math.min(100, Math.round((usedR / maxR) * 100)) : 0;
+
+      return `
+        <div class="card">
+          <div class="row-wrap">
+            <span class="badge">${esc(sec.icon)} ${esc(sec.name)}</span>
+            <span class="badge badge-info">${esc(TYPE_LABELS[c.type] || c.type)}</span>
+            ${!c.joined ? '<span class="badge badge-warn">Katılım Bekliyor</span>' : ''}
+            ${d < 0 ? '<span class="badge badge-danger">Süresi Doldu</span>' : (d <= 3 ? `<span class="badge badge-danger">Son ${d === 0 ? 'gün!' : (d + ' gün!')}</span>` : '')}
+          </div>
+          <div style="font-weight:800; font-size:14.5px; margin-top:6px;">${esc(c.title)}</div>
+          <div class="muted mt-6">
+            ${esc(card ? (card.bank + ' ' + card.name) : c.bank)}${c.allCardsForBank ? ' (Tüm Kartlar)' : ''}
+            · Bitiş: ${esc(fmtDateTR(c.endDate))}
+            ${c.brand ? (' · Marka: ' + esc(c.brand)) : ''}
+          </div>
+          <div class="row-wrap mt-6 muted">
+            <span>Kazanılan: <strong>${fmt(usedR)}</strong>${maxR > 0 ? (' / ' + fmt(maxR)) : ''}</span>
+            ${c.type === 'tiered_nth' ? `<span>· Adım: <strong>${c.currentCount || 0}/${c.targetCount || 1}</strong></span>` : ''}
+            ${c.type === 'tiered_each' && c.maxCount ? `<span>· Tekrar: <strong>${c.currentCount || 0}/${c.maxCount}</strong></span>` : ''}
+            ${c.type === 'cumulative' ? `<span>· Biriken: <strong>${fmt(c.currentSpend || 0)} / ${fmt(c.targetSpend || 0)}</strong></span>` : ''}
+            ${c.excludeFeeFree ? '<span class="badge badge-warn">Aidatsız hariç</span>' : ''}
+            ${c.diffDay ? '<span class="badge">Farklı gün</span>' : ''}
+          </div>
+          ${maxR > 0 ? `<div class="progress-bar"><div class="progress-fill" style="width:${pct}%;"></div></div>` : ''}
+          <div class="row-wrap mt-10">
+            <button type="button" class="btn btn-outline btn-sm" data-act="toggle-joined" data-id="${esc(c.id)}">${c.joined ? '✓ Katıldım' : 'Katıldım Yap'}</button>
+            <button type="button" class="btn btn-outline btn-sm" data-act="edit-camp" data-id="${esc(c.id)}">Düzenle</button>
+            <button type="button" class="btn btn-soft btn-sm" data-act="clone-camp" data-id="${esc(c.id)}">Yeni Aya Çoğalt</button>
+            <button type="button" class="btn btn-danger btn-sm" data-act="del-camp" data-id="${esc(c.id)}">Sil</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- RENDER: ÖZET SEKMESİ ---
+  function renderStats() {
+    const mSel = $('statsMonth');
+    const months = new Set([currentMonthISO()]);
+    state.transactions.forEach(t => { if (t.month) months.add(t.month); });
+    const sortedM = Array.from(months).sort().reverse();
+    const curM = mSel.value && sortedM.includes(mSel.value) ? mSel.value : sortedM[0];
+    mSel.innerHTML = sortedM.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+    mSel.value = curM;
+
+    const txs = state.transactions.filter(t => t.month === curM);
+    const totalGain = txs.reduce((s, t) => s + (Number(t.totalReward) || 0), 0);
+    const totalSpend = txs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+
+    $('statTotalGain').textContent = fmt(totalGain);
+    $('statMeta').textContent = txs.length + ' işlem · ' + fmt(totalSpend) + ' harcama';
+
+    const byType = {};
+    txs.forEach(t => {
+      (t.items || []).forEach(it => {
+        if (it.rewardDelta > 0) byType[it.rewardType] = (byType[it.rewardType] || 0) + it.rewardDelta;
+      });
+    });
+    const typeEntries = Object.entries(byType).sort((a, b) => b[1] - a[1]);
+    $('statByType').innerHTML = typeEntries.length
+      ? typeEntries.map(([k, v]) => `
+        <div class="bar-row">
+          <div class="bar-label"><span>${esc(REWARD_LABELS[k] || k)}</span><strong>${fmt(v)}</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="width:${totalGain > 0 ? Math.max(5, Math.round((v / totalGain) * 100)) : 0}%;"></div></div>
+        </div>
+      `).join('')
+      : '<div class="muted">Bu dönem henüz ödül kaydı yok.</div>';
+
+    const byCard = {};
+    txs.forEach(t => {
+      if (t.totalReward > 0) byCard[t.cardLabel] = (byCard[t.cardLabel] || 0) + t.totalReward;
+    });
+    const cardEntries = Object.entries(byCard).sort((a, b) => b[1] - a[1]);
+    $('statByCard').innerHTML = cardEntries.length
+      ? cardEntries.map(([k, v]) => `
+        <div class="bar-row">
+          <div class="bar-label"><span>${esc(k)}</span><strong>${fmt(v)}</strong></div>
+          <div class="bar-track"><div class="bar-fill" style="background:var(--accent); width:${totalGain > 0 ? Math.max(5, Math.round((v / totalGain) * 100)) : 0}%;"></div></div>
+        </div>
+      `).join('')
+      : '<div class="muted">Bu dönem kart bazında kazanç yok.</div>';
+
+    $('txList').innerHTML = txs.length
+      ? txs.map(t => {
+        const sec = state.sectors.find(s => s.id === t.sectorId) || { icon: '📦', name: 'Diğer' };
+        return `
+          <div class="list-item">
+            <div class="row between" style="align-items:flex-start;">
+              <div>
+                <div style="font-weight:700;">${esc(sec.icon)} ${esc(t.cardLabel)} · ${fmt(t.amount)}</div>
+                <div class="muted">${esc(fmtDateTR(t.date))} ${esc(t.time || '')}${t.merchant ? (' · ' + esc(t.merchant)) : ''}</div>
+                <div class="muted">${(t.items || []).map(i => esc(i.campaignTitle)).join(', ')}</div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <strong style="color:${t.totalReward > 0 ? 'var(--ok)' : 'var(--muted)'};">${t.totalReward > 0 ? ('+' + fmt(t.totalReward)) : 'İlerleme'}</strong>
+                <div class="mt-6"><button type="button" class="btn btn-danger btn-sm" data-act="undo-tx" data-id="${esc(t.id)}">Geri Al</button></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')
+      : '<div class="empty">Bu dönemde kayıtlı işlem yok.</div>';
+  }
+
+  function undoTransaction(txId) {
+    const idx = state.transactions.findIndex(t => t.id === txId);
+    if (idx === -1) return;
+    const tx = state.transactions[idx];
+    (tx.items || []).forEach(it => {
+      const c = state.campaigns.find(k => k.id === it.campaignId);
+      if (!c) return;
+      c.usedReward = Math.max(0, Math.round(((Number(c.usedReward) || 0) - (Number(it.rewardDelta) || 0)) * 100) / 100);
+      c.currentCount = Math.max(0, (Number(c.currentCount) || 0) - (Number(it.countDelta) || 0));
+      c.currentSpend = Math.max(0, Math.round(((Number(c.currentSpend) || 0) - (Number(it.spendDelta) || 0)) * 100) / 100);
+      if (Array.isArray(c.usedLog)) c.usedLog = c.usedLog.filter(l => l.txId !== txId);
+    });
+    state.transactions.splice(idx, 1);
+    saveState();
+    renderAll();
+    toast('İşlem geri alındı; limit ve sayaçlar güncellendi.');
+  }
+
+  // --- RENDER: KARTLAR SEKMESİ ---
+  function renderManage() {
+    const b = getBackupStatus();
+    $('backupStatusText').textContent = b.label + ' · Veriler cihaz hafızasında tutulur.';
+    const badge = $('backupStatusBadge');
+    if (b.needsReminder) {
+      badge.textContent = b.days === null ? 'Yedek Yok' : (b.days + ' gün oldu');
+      badge.className = 'badge badge-warn';
+      $('backupReminderWrap').innerHTML = `
+        <div class="reminder-banner">
+          <span>🔔 ${esc(b.days === null ? 'Henüz yedek almadınız.' : ('Son yedeğinizin üzerinden ' + b.days + ' gün geçti.'))}</span>
+          <button type="button" class="btn btn-warn btn-sm" data-act="download-backup">Yedek Al</button>
+        </div>
+      `;
+    } else {
+      badge.textContent = 'Güncel';
+      badge.className = 'badge badge-ok';
+      $('backupReminderWrap').innerHTML = '';
+    }
+
+    $('cardList').innerHTML = state.cards.length
+      ? state.cards.map(c => {
+        const due = calcDueDays(c.cutDay, c.dueOffset);
+        return `
+          <div class="list-item">
+            <div class="row between" style="align-items:flex-start;">
+              <div>
+                <div class="row-wrap">
+                  <span class="color-dot" style="background:${esc(c.color || '#0f766e')};"></span>
+                  <strong>${esc(c.bank)} — ${esc(c.name)}</strong>
+                  ${c.feeFree ? '<span class="badge">Aidatsız</span>' : ''}
+                </div>
+                <div class="muted mt-6">Hesap kesim: ayın ${c.cutDay}. günü · Son ödeme: ${esc(due.dueStr)} (${due.days} gün vade)</div>
+                ${c.note ? `<div class="muted">${esc(c.note)}</div>` : ''}
+              </div>
+              <div class="row" style="gap:5px; flex-shrink:0;">
+                <button type="button" class="btn btn-outline btn-sm" data-act="edit-card" data-id="${esc(c.id)}">Düzenle</button>
+                <button type="button" class="btn btn-danger btn-sm" data-act="del-card" data-id="${esc(c.id)}">Sil</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')
+      : '<div class="empty">Henüz kart eklenmedi.</div>';
+
+    $('sectorList').innerHTML = state.sectors.map(s => {
+      const count = state.campaigns.filter(c => c.sectorId === s.id).length;
+      return `
+        <div class="list-item">
+          <div class="row between">
+            <div><strong>${esc(s.icon)} ${esc(s.name)}</strong> <span class="muted">(${count} kampanya)</span></div>
+            ${s.isSystem ? '<span class="badge">Sabit</span>' : `<button type="button" class="btn btn-danger btn-sm" data-act="del-sector" data-id="${esc(s.id)}">Sil</button>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- KAMPANYA FORMU & SMS AYRIŞTIRICI ---
+  function syncCampTypeFields() {
+    const t = $('cType').value;
+    $('cRateWrap').style.display = t === 'percent' ? 'block' : 'none';
+    $('cRewardAmtWrap').style.display = (t === 'percent' || t === 'bracket') ? 'none' : 'block';
+    $('cTargetCountWrap').style.display = t === 'tiered_nth' ? 'block' : 'none';
+    $('cMaxCountWrap').style.display = (t === 'tiered_each' || t === 'fixed') ? 'block' : 'none';
+    $('cTargetSpendWrap').style.display = t === 'cumulative' ? 'block' : 'none';
+    $('cBracketWrap').style.display = t === 'bracket' ? 'block' : 'none';
+  }
+
+  function renderBracketInputs() {
+    $('bracketRows').innerHTML = ui.editingBrackets.map((b, i) => `
+      <div class="bracket-row">
+        <input type="text" inputmode="decimal" placeholder="Min" data-bi="${i}" data-bf="min" value="${esc(b.min)}">
+        <input type="text" inputmode="decimal" placeholder="Max (0=∞)" data-bi="${i}" data-bf="max" value="${esc(b.max)}">
+        <input type="text" inputmode="decimal" placeholder="Ödül" data-bi="${i}" data-bf="reward" value="${esc(b.reward)}">
+        <button type="button" class="icon-btn" data-act="del-bracket" data-bi="${i}">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function openCampModal(camp, isClone) {
+    $('cCard').innerHTML = state.cards.map(k => `<option value="${esc(k.id)}">${esc(k.bank + ' — ' + k.name)}</option>`).join('');
+    $('cSector').innerHTML = state.sectors.map(s => `<option value="${esc(s.id)}">${esc(s.icon + ' ' + s.name)}</option>`).join('');
+    $('smsRaw').value = '';
+
+    if (camp) {
+      $('campModalTitle').textContent = isClone ? 'Yeni Aya Çoğalt' : 'Kampanyayı Düzenle';
+      $('cId').value = isClone ? '' : camp.id;
+      $('cCard').value = camp.cardId || (state.cards[0] ? state.cards[0].id : '');
+      $('cSector').value = camp.sectorId || 'diger';
+      $('cTitle').value = camp.title || '';
+      $('cType').value = camp.type || 'fixed';
+      $('cRewardType').value = camp.rewardType || 'chip-para';
+      $('cMinSpend').value = camp.minSpend || '';
+      $('cRate').value = camp.rate || '';
+      $('cRewardAmount').value = camp.rewardAmount || '';
+      $('cMaxReward').value = camp.maxReward || '';
+      $('cTargetCount').value = camp.targetCount || '';
+      $('cMaxCount').value = camp.maxCount || '';
+      $('cTargetSpend').value = camp.targetSpend || '';
+      $('cBrand').value = camp.brand || '';
+      $('cChannel').value = camp.channel || 'hepsi';
+      $('cEndDate').value = isClone ? endOfMonthISO(1) : (camp.endDate || endOfMonthISO(0));
+      $('cUsedReward').value = isClone ? '0' : String(camp.usedReward || 0);
+      $('cCurrentCount').value = isClone ? '0' : String(camp.currentCount || 0);
+      $('cCurrentSpend').value = isClone ? '0' : String(camp.currentSpend || 0);
+      $('cJoined').checked = isClone ? false : Boolean(camp.joined);
+      $('cAllBank').checked = Boolean(camp.allCardsForBank);
+      $('cDiffDay').checked = Boolean(camp.diffDay);
+      $('cDiffMerchant').checked = Boolean(camp.diffMerchant);
+      $('cExcludeFeeFree').checked = Boolean(camp.excludeFeeFree);
+      ui.editingBrackets = Array.isArray(camp.brackets) ? camp.brackets.map(b => Object.assign({}, b)) : [];
+    } else {
+      $('campModalTitle').textContent = 'Yeni Kampanya';
+      $('cId').value = '';
+      if (state.cards[0]) $('cCard').value = state.cards[0].id;
+      $('cSector').value = ui.selectedSector || 'diger';
+      $('cTitle').value = '';
+      $('cType').value = 'fixed';
+      $('cRewardType').value = 'chip-para';
+      ['cMinSpend', 'cRate', 'cRewardAmount', 'cMaxReward', 'cTargetCount', 'cMaxCount', 'cTargetSpend', 'cBrand'].forEach(id => { $(id).value = ''; });
+      $('cChannel').value = 'hepsi';
+      $('cEndDate').value = endOfMonthISO(0);
+      $('cUsedReward').value = '0';
+      $('cCurrentCount').value = '0';
+      $('cCurrentSpend').value = '0';
+      $('cJoined').checked = true;
+      $('cAllBank').checked = false;
+      $('cDiffDay').checked = false;
+      $('cDiffMerchant').checked = false;
+      $('cExcludeFeeFree').checked = false;
+      ui.editingBrackets = [{ min: 1000, max: 2499, reward: 100 }, { min: 2500, max: 0, reward: 250 }];
+    }
+    syncCampTypeFields();
+    renderBracketInputs();
+    $('campModal').classList.add('open');
+  }
+
+  function parseSmsIntoForm() {
+    const raw = $('smsRaw').value.trim();
+    if (!raw) { toast('Önce kampanya metnini yapıştırın.'); return; }
+    const low = norm(raw);
+
+    const bankMatch = state.cards.find(k => {
+      const bn = norm(k.bank);
+      const kn = norm(k.name);
+      return (bn.length >= 2 && low.includes(bn.split(' ')[0])) || (kn.length >= 3 && low.includes(kn));
+    });
+    if (bankMatch) $('cCard').value = bankMatch.id;
+
+    const secMap = [
+      ['akaryakit', /akaryakit|benzin|motorin|opet|shell|petrol|bp|aytemiz/],
+      ['market', /market|migros|bim|a101|sok|carrefour|gida/],
+      ['yemek', /yemek|restoran|kafe|cafe|yemeksepeti|getir|starbucks/],
+      ['giyim', /giyim|kiyafet|ayakkabi|lcw|zara|koton|mavi/],
+      ['eticaret', /elektronik|teknoloji|hepsiburada|trendyol|n11|amazon|vatan|mediamarkt/],
+      ['seyahat', /seyahat|ucak|otel|tatil|bilet|thy|pegasus/],
+      ['egitim', /egitim|okul|kitap|kirtasiye/],
+      ['saglik', /saglik|eczane|hastane|optik/],
+      ['fatura', /fatura|elektrik|su|dogalgaz|internet/]
+    ];
+    for (const [sid, rx] of secMap) {
+      if (rx.test(low) && state.sectors.find(s => s.id === sid)) {
+        $('cSector').value = sid;
+        break;
+      }
+    }
+
+    if (/chip[\s-]?para/.test(low)) $('cRewardType').value = 'chip-para';
+    else if (/bankkart\s?lira/.test(low)) $('cRewardType').value = 'bankkart-lira';
+    else if (/maxipuan|maxi\s?puan/.test(low)) $('cRewardType').value = 'maxipuan';
+    else if (/bonus/.test(low)) $('cRewardType').value = 'bonus';
+    else if (/iade|cashback/.test(low)) $('cRewardType').value = 'nakit-iade';
+    else if (/\bmil\b/.test(low)) $('cRewardType').value = 'mil';
+
+    const knownBrands = ['Opet', 'Shell', 'Petrol Ofisi', 'BP', 'Aytemiz', 'Migros', 'BİM', 'A101', 'ŞOK', 'CarrefourSA', 'Hepsiburada', 'Trendyol', 'n11', 'Amazon', 'Yemeksepeti', 'Getir', 'LCW'];
+    const foundBrands = knownBrands.filter(b => low.includes(norm(b)));
+    if (foundBrands.length) $('cBrand').value = foundBrands.join(', ');
+
+    const mMin = raw.match(/(?:tek seferde|min\.?|minimum|en az|her)\s*([\d.,]+)\s*TL/i) || raw.match(/([\d.,]+)\s*TL\s*ve\s*[üu]zeri/i);
+    if (mMin) $('cMinSpend').value = String(parseTrNum(mMin[1]));
+
+    const mMax = raw.match(/(?:toplam(?:da)?|en fazla|maksimum|max\.?)\s*([\d.,]+)\s*TL/i);
+    if (mMax) $('cMaxReward').value = String(parseTrNum(mMax[1]));
+
+    const mNth = raw.match(/(\d+)\s*\.\s*(?:harcama|al[ıi][şs]veri[şs]|kez|i[şs]lem)/i);
+    const mPct = raw.match(/%\s*([\d.,]+)|y[üu]zde\s*([\d.,]+)/i);
+    const mCum = raw.match(/toplam(?:da)?\s*([\d.,]+)\s*TL\s*(?:harcama|al[ıi][şs]veri[şs])/i);
+
+    const mRew = raw.match(/([\d.,]+)\s*TL\s*(?:chip[\s-]?para|bonus|bankkart\s?lira|maxipuan|puan|nakit|iade|hediye)/i);
+    if (mRew) {
+      const val = parseTrNum(mRew[1]);
+      $('cRewardAmount').value = String(val);
+      if (!$('cMaxReward').value && !/her\s+[\d.,]+\s*TL/i.test(raw)) $('cMaxReward').value = String(val);
+    }
+
+    if (mNth) {
+      $('cType').value = 'tiered_nth';
+      $('cTargetCount').value = mNth[1];
+    } else if (/her\s*[\d.,]+\s*TL/i.test(raw)) {
+      $('cType').value = 'tiered_each';
+    } else if (mCum) {
+      $('cType').value = 'cumulative';
+      $('cTargetSpend').value = String(parseTrNum(mCum[1]));
+    } else if (mPct) {
+      $('cType').value = 'percent';
+      $('cRate').value = String(parseTrNum(mPct[1] || mPct[2]));
+    } else {
+      $('cType').value = 'fixed';
+    }
+    syncCampTypeFields();
+
+    const mDateNum = raw.match(/(\d{1,2})[./](\d{1,2})[./](\d{4})/);
+    if (mDateNum) {
+      $('cEndDate').value = mDateNum[3] + '-' + mDateNum[2].padStart(2, '0') + '-' + mDateNum[1].padStart(2, '0');
+    } else {
+      const trM = { ocak: '01', subat: '02', mart: '03', nisan: '04', mayis: '05', haziran: '06', temmuz: '07', agustos: '08', eylul: '09', ekim: '10', kasim: '11', aralik: '12' };
+      const mDateTr = low.match(/(\d{1,2})\s*(ocak|subat|mart|nisan|mayis|haziran|temmuz|agustos|eylul|ekim|kasim|aralik)/);
+      if (mDateTr) {
+        const now = new Date();
+        let yr = now.getFullYear();
+        if (Number(trM[mDateTr[2]]) < now.getMonth() + 1 - 2) yr += 1;
+        $('cEndDate').value = yr + '-' + trM[mDateTr[2]] + '-' + mDateTr[1].padStart(2, '0');
+      }
+    }
+
+    $('cDiffDay').checked = /farkl[ıi]\s*g[üu]n|ayn[ıi]\s*g[üu]n.*ilk/i.test(raw);
+    $('cDiffMerchant').checked = /farkl[ıi]\s*i[şs]yeri|ayn[ıi]\s*i[şs]yeri/i.test(raw);
+    $('cExcludeFeeFree').checked = /free.*hari[çc]|aidats[ıi]z.*hari[çc]|free\s*kart.*dahil\s*de[ğg]il/i.test(raw);
+    if (/sadece\s*online|internet\s*al[ıi][şs]veri[şs]/i.test(raw)) $('cChannel').value = 'online';
+    else if (/\bqr\b|\bnfc\b|temass[ıi]z/i.test(raw)) $('cChannel').value = 'qr';
+    else if (/fiziki\s*pos/i.test(raw)) $('cChannel').value = 'fiziki';
+
+    if (!$('cTitle').value) $('cTitle').value = raw.replace(/\s+/g, ' ').slice(0, 64);
+    toast('Metin ayrıştırıldı! Alanları kontrol edip kaydedebilirsiniz.');
+  }
+
+  function saveCampFromModal() {
+    const title = $('cTitle').value.trim();
+    if (!title) { toast('Kampanya başlığı boş olamaz.'); return; }
+    const cardId = $('cCard').value;
+    const card = state.cards.find(k => k.id === cardId);
+    const id = $('cId').value || uid('cmp');
+    const existing = state.campaigns.find(c => c.id === id);
+
+    const brackets = [];
+    document.querySelectorAll('#bracketRows .bracket-row').forEach(row => {
+      const inputs = row.querySelectorAll('input');
+      const bMin = parseTrNum(inputs[0].value);
+      const bMax = parseTrNum(inputs[1].value);
+      const bRew = parseTrNum(inputs[2].value);
+      if (bRew > 0) brackets.push({ min: bMin, max: bMax, reward: bRew });
+    });
+
+    const obj = {
+      id,
+      cardId,
+      allCardsForBank: $('cAllBank').checked,
+      bank: card ? card.bank : (existing ? existing.bank : ''),
+      sectorId: $('cSector').value,
+      title,
+      brand: $('cBrand').value.trim(),
+      type: $('cType').value,
+      rewardType: $('cRewardType').value,
+      minSpend: parseTrNum($('cMinSpend').value),
+      rate: parseTrNum($('cRate').value),
+      rewardAmount: parseTrNum($('cRewardAmount').value),
+      maxReward: parseTrNum($('cMaxReward').value),
+      targetCount: Number($('cTargetCount').value) || 0,
+      maxCount: Number($('cMaxCount').value) || 0,
+      targetSpend: parseTrNum($('cTargetSpend').value),
+      brackets,
+      usedReward: parseTrNum($('cUsedReward').value),
+      currentCount: Number($('cCurrentCount').value) || 0,
+      currentSpend: parseTrNum($('cCurrentSpend').value),
+      diffDay: $('cDiffDay').checked,
+      diffMerchant: $('cDiffMerchant').checked,
+      excludeFeeFree: $('cExcludeFeeFree').checked,
+      channel: $('cChannel').value,
+      endDate: $('cEndDate').value || endOfMonthISO(0),
+      joined: $('cJoined').checked,
+      active: true,
+      usedLog: existing ? (existing.usedLog || []) : []
+    };
+
+    if (existing) {
+      const idx = state.campaigns.findIndex(c => c.id === id);
+      state.campaigns[idx] = obj;
+    } else {
+      state.campaigns.unshift(obj);
+    }
+    closeModals();
+    saveState();
+    renderAll();
+    toast('Kampanya kaydedildi.');
+  }
+
+  // --- KART & SEKTÖR MODALLARI ---
+  function openCardModal(card) {
+    $('cardModalTitle').textContent = card ? 'Kartı Düzenle' : 'Yeni Kart Ekle';
+    $('kId').value = card ? card.id : '';
+    $('kBank').value = card ? card.bank : '';
+    $('kName').value = card ? card.name : '';
+    $('kCutDay').value = card ? card.cutDay : 15;
+    $('kDueOffset').value = card ? card.dueOffset : 10;
+    $('kColor').value = card ? (card.color || '#0f766e') : '#0f766e';
+    $('kFeeFree').checked = card ? Boolean(card.feeFree) : false;
+    $('kNote').value = card ? (card.note || '') : '';
+    $('cardModal').classList.add('open');
+  }
+
+  function saveCardFromModal() {
+    const bank = $('kBank').value.trim();
+    const name = $('kName').value.trim();
+    if (!bank || !name) { toast('Banka ve kart adı gerekli.'); return; }
+    const id = $('kId').value || uid('c');
+    const obj = {
+      id,
+      bank,
+      name,
+      cutDay: Math.max(1, Math.min(31, Number($('kCutDay').value) || 15)),
+      dueOffset: Math.max(1, Math.min(25, Number($('kDueOffset').value) || 10)),
+      color: $('kColor').value,
+      feeFree: $('kFeeFree').checked,
+      note: $('kNote').value.trim()
+    };
+    const idx = state.cards.findIndex(c => c.id === id);
+    if (idx >= 0) state.cards[idx] = obj;
+    else state.cards.push(obj);
+    closeModals();
+    saveState();
+    renderAll();
+    toast('Kart kaydedildi.');
+  }
+
+  function openSectorModal() {
+    $('sName').value = '';
+    $('emojiPicker').innerHTML = EMOJIS.map(em =>
+      `<button type="button" class="emoji-opt ${em === ui.pickedEmoji ? 'active' : ''}" data-act="pick-emoji" data-val="${esc(em)}">${esc(em)}</button>`
+    ).join('');
+    $('sectorModal').classList.add('open');
+  }
+
+  function saveSectorFromModal() {
+    const name = $('sName').value.trim();
+    if (!name) { toast('Sektör adı yazın.'); return; }
+    const id = 'sec_' + norm(name).replace(/\s+/g, '_').slice(0, 18) + '_' + Math.random().toString(36).slice(2, 4);
+    state.sectors.push({ id, name, icon: ui.pickedEmoji || '📦', isSystem: false });
+    $('sectorModal').classList.remove('open');
+    if ($('campModal').classList.contains('open')) {
+      $('cSector').innerHTML = state.sectors.map(s => `<option value="${esc(s.id)}">${esc(s.icon + ' ' + s.name)}</option>`).join('');
+      $('cSector').value = id;
+    }
+    saveState();
+    renderAll();
+    toast('Sektör eklendi: ' + name);
+  }
+
+  // --- YEDEKLEME İŞLEMLERİ ---
+  function buildBackupString() {
+    state.lastBackupAt = new Date().toISOString();
+    saveState();
+    updateHeader();
+    renderManage();
+    return JSON.stringify(state, null, 2);
+  }
+
+  function applyBackupJson(raw) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.cards) || !Array.isArray(parsed.sectors)) {
+        toast('Geçersiz yedek dosyası.');
+        return false;
+      }
+      state = {
+        cards: parsed.cards,
+        sectors: parsed.sectors,
+        campaigns: Array.isArray(parsed.campaigns) ? parsed.campaigns : [],
+        transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+        lastBackupAt: parsed.lastBackupAt || ''
+      };
+      if (!state.sectors.find(s => s.id === 'diger')) {
+        state.sectors.push({ id: 'diger', name: 'Diğer', icon: '📦', isSystem: true });
+      }
+      if (!state.sectors.find(s => s.id === ui.selectedSector) && state.sectors.length) {
+        ui.selectedSector = state.sectors[0].id;
+      }
+      saveState();
+      renderAll();
+      toast('Yedek başarıyla yüklendi.');
+      return true;
+    } catch (e) {
+      toast('JSON okunamadı: ' + e.message);
+      return false;
+    }
+  }
+
+  function renderAll() {
+    updateHeader();
+    renderPay();
+    renderCampaigns();
+    renderStats();
+    renderManage();
+  }
+
+  // --- EVENT DELEGATION ---
+  document.addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-act]');
+    if (!btn) {
+      if (ev.target.classList.contains('modal-bg')) closeModals();
+      return;
+    }
+    const act = btn.dataset.act;
+    const id = btn.dataset.id;
+
+    if (act === 'switch-tab') {
+      ui.tab = btn.dataset.tab;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(n => n.classList.remove('active'));
+      $('tab-' + ui.tab).classList.add('active');
+      btn.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderAll();
+    } else if (act === 'close-modal') {
+      closeModals();
+    } else if (act === 'select-sector') {
+      ui.selectedSector = id;
+      renderPay();
+    } else if (act === 'set-amount') {
+      $('payAmount').value = btn.dataset.val;
+      renderPay();
+    } else if (act === 'set-merchant') {
+      $('payMerchant').value = btn.dataset.val;
+      renderPay();
+    } else if (act === 'log-tx') {
+      logTransaction(btn.dataset.card);
+    } else if (act === 'mark-joined' || act === 'toggle-joined') {
+      const c = state.campaigns.find(x => x.id === id);
+      if (c) {
+        c.joined = act === 'mark-joined' ? true : !c.joined;
+        saveState();
+        renderAll();
+        toast(c.joined ? 'Katıldı olarak işaretlendi.' : 'Katılım kaldırıldı.');
+      }
+    } else if (act === 'open-camp-modal') {
+      ev.preventDefault();
+      openCampModal(null, false);
+    } else if (act === 'edit-camp') {
+      openCampModal(state.campaigns.find(c => c.id === id), false);
+    } else if (act === 'clone-camp') {
+      openCampModal(state.campaigns.find(c => c.id === id), true);
+    } else if (act === 'del-camp') {
+      showConfirm('Kampanyayı Sil', 'Bu kampanyayı silmek istediğinize emin misiniz?', () => {
+        state.campaigns = state.campaigns.filter(c => c.id !== id);
+        saveState();
+        renderAll();
+        toast('Kampanya silindi.');
+      });
+    } else if (act === 'save-camp') {
+      saveCampFromModal();
+    } else if (act === 'parse-sms') {
+      parseSmsIntoForm();
+    } else if (act === 'add-bracket') {
+      ui.editingBrackets.push({ min: 0, max: 0, reward: 0 });
+      renderBracketInputs();
+    } else if (act === 'del-bracket') {
+      ui.editingBrackets.splice(Number(btn.dataset.bi), 1);
+      renderBracketInputs();
+    } else if (act === 'undo-tx') {
+      showConfirm('İşlemi Geri Al', 'Bu harcama silinecek ve kampanya limit/sayaçları eski haline dönecek.', () => undoTransaction(id));
+    } else if (act === 'open-card-modal') {
+      openCardModal(null);
+    } else if (act === 'edit-card') {
+      openCardModal(state.cards.find(k => k.id === id));
+    } else if (act === 'save-card') {
+      saveCardFromModal();
+    } else if (act === 'del-card') {
+      const linked = state.campaigns.filter(c => c.cardId === id).length;
+      showConfirm('Kartı Sil', linked > 0 ? ('Bu karta bağlı ' + linked + ' kampanya var. Yine de silinsin mi?') : 'Kart silinecek.', () => {
+        state.cards = state.cards.filter(k => k.id !== id);
+        saveState();
+        renderAll();
+        toast('Kart silindi.');
+      });
+    } else if (act === 'open-sector-modal') {
+      ev.preventDefault();
+      openSectorModal();
+    } else if (act === 'pick-emoji') {
+      ui.pickedEmoji = btn.dataset.val;
+      document.querySelectorAll('.emoji-opt').forEach(el => el.classList.toggle('active', el.dataset.val === ui.pickedEmoji));
+    } else if (act === 'save-sector') {
+      saveSectorFromModal();
+    } else if (act === 'del-sector') {
+      const linked = state.campaigns.filter(c => c.sectorId === id).length;
+      const msg = linked > 0
+        ? ('Bu sektöre bağlı ' + linked + ' kampanya otomatik olarak "Diğer" sektörüne taşınacak. Devam edilsin mi?')
+        : 'Bu sektör silinsin mi?';
+      showConfirm('Sektörü Sil', msg, () => {
+        state.campaigns.forEach(c => { if (c.sectorId === id) c.sectorId = 'diger'; });
+        state.sectors = state.sectors.filter(s => s.id !== id);
+        if (ui.selectedSector === id) ui.selectedSector = state.sectors[0] ? state.sectors[0].id : 'diger';
+        saveState();
+        renderAll();
+        toast('Sektör silindi.');
+      });
+    } else if (act === 'download-backup') {
+      const text = buildBackupString();
+      const blob = new Blob([text], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'kart-asistan-v2-yedek-' + todayISO() + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      toast('Yedek dosyası indirildi.');
+    } else if (act === 'share-backup') {
+      const text = buildBackupString();
+      if (navigator.share) {
+        navigator.share({ title: 'Kart Asistan v2.0 Yedek', text }).then(() => toast('Yedek paylaşıldı.')).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        toast('Yedek metni panoya kopyalandı.');
+      }
+    } else if (act === 'open-paste-backup') {
+      $('pasteBackupArea').value = '';
+      $('pasteBackupModal').classList.add('open');
+    } else if (act === 'apply-paste-backup') {
+      if (applyBackupJson($('pasteBackupArea').value.trim())) closeModals();
+    } else if (act === 'reset-defaults') {
+      showConfirm('Varsayılanlara Dön', 'Tüm mevcut kart, kampanya ve işlem geçmişi silinip başlangıç verileri yüklenecek. Emin misiniz?', () => {
+        state = buildSeedState();
+        ui.selectedSector = 'akaryakit';
+        saveState();
+        renderAll();
+        toast('Varsayılan veriler yüklendi.');
+      });
+    }
+  });
+
+  $('confirmOkBtn').addEventListener('click', () => {
+    const fn = ui.confirmCallback;
+    ui.confirmCallback = null;
+    closeModals();
+    if (fn) fn();
+  });
+
+  $('backupFileInput').addEventListener('change', ev => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => applyBackupJson(String(e.target.result || ''));
+    reader.readAsText(file);
+    ev.target.value = '';
+  });
+
+  $('payAmount').addEventListener('input', renderPay);
+  $('payMerchant').addEventListener('input', renderPay);
+  $('payChannel').addEventListener('change', renderPay);
+  $('campFilterSector').addEventListener('change', renderCampaigns);
+  $('campFilterStatus').addEventListener('change', renderCampaigns);
+  $('statsMonth').addEventListener('change', renderStats);
+  $('cType').addEventListener('change', syncCampTypeFields);
+  $('bracketRows').addEventListener('input', ev => {
+    const i = ev.target.dataset.bi;
+    const f = ev.target.dataset.bf;
+    if (i !== undefined && f && ui.editingBrackets[i]) {
+      ui.editingBrackets[i][f] = parseTrNum(ev.target.value);
+    }
+  });
+
+  // Başlat
+  state = loadState();
+  if (!state.sectors.find(s => s.id === ui.selectedSector) && state.sectors.length) {
+    ui.selectedSector = state.sectors[0].id;
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
